@@ -1,12 +1,18 @@
 # Active Context
 
-Last updated: 2026-11-04
+Last updated: 2026-12-02
 
 ## Current focus
 
 Getting the whole pipeline running on the Pi again after a long break, with a point cloud that no longer freezes the Pi.
 
 Preparing a second IMU. Plan by the user, nothing implemented yet: an LSM9DS1 (9DOF) tracks the device, the MPU6050 (6DOF) only measures the LiDAR pitch, because a motor will pitch the LiDAR up and down independently of the device.
+
+## Recent changes (2026-12-02)
+
+- Pinout diagrams added: `docs/imgs/lsm9ds1-adafruit-4634-pinout.png` and `docs/imgs/mpu6050-7pin-pinout.png`.
+  - LSM9DS1 board is the **Adafruit 4634** (black, STEMMA QT), confirmed by the user. Pin order, nets and pull-ups read from Adafruit's Eagle files (`adafruit/Adafruit-LSM9DS1-Breakout-PCB`, Rev C); silkscreen there says I2C addresses 0x1E / 0x6B. `DRDY` on the header is the **magnetometer** data-ready (`DRDY_M`), not accel/gyro as the Adafruit guide text says. 0x6A / 0x1C with SDO pins to GND is from the ST datasheet, not tested.
+  - MPU6050 board is a **7-pin breakout without AD0** (VCC, GND, SCL, SDA, AUX_CL, AUX_DA, INT), as described by the user. Exact silkscreen spelling of the aux pins and the allowed VCC range of this board are not verified.
 
 ## Recent changes (2026-11-11)
 

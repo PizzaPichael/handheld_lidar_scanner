@@ -13,7 +13,8 @@ Setup and run commands live in the [README](../README.md). This file holds the f
 | Device | Details |
 |---|---|
 | RPLidar C1 | USB, `/dev/ttyUSB0`, 460800 baud, `frame_id=laser`. Needs user in `dialout`. |
-| MPU6050 | I2C bus 1 (`/dev/i2c-1`), address `0x68`, pins 1/3/5/6. Needs I2C enabled and user in `i2c`. |
+| MPU6050 | 7-pin breakout without AD0. I2C bus 1 (`/dev/i2c-1`), address `0x68`, pins 1/3/5/6. Needs I2C enabled and user in `i2c`. Pinout: `docs/imgs/mpu6050-7pin-pinout.png`. |
+| LSM9DS1 (planned, not wired) | Adafruit 4634 (STEMMA QT). I2C addresses `0x6B` accel/gyro, `0x1E` magnetometer. Pinout: `docs/imgs/lsm9ds1-adafruit-4634-pinout.png`. |
 
 ## Drivers (git submodules, pinned commits)
 
