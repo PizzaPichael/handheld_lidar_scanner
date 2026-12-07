@@ -1,6 +1,6 @@
 # Active Context
 
-Last updated: 2026-11-14
+Last updated: 2026-12-02
 
 ## Current focus
 
@@ -13,6 +13,18 @@ Preparing a second IMU. Plan by the user, nothing implemented yet: an LSM9DS1 (9
 - SG90 jittered constantly with the old `servo_test.py` (gpiozero + lgpio software PWM). **Fixed with hardware PWM** (verified by the user on the Pi, 2026-11-14): servo holds still.
 - Own overlay `raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dts` written and compiled (`dtc` without errors) for hardware PWM on GPIO18, because Ubuntu's `pwm-2chan` does not support the Pi 5. Installed on the Pi and active after reboot (verified: `dtoverlay=pi5-pwm-gpio18` in `config.txt`, RP1 PWM0 appears as `pwmchip0` at `1f00098000.pwm`). Details in `techContext.md`.
 - `servo_test/servo_test.py` replaced: hardware PWM via sysfs (finds the RP1 PWM0 chip by `98000`, channel 2, needs `sudo`), arrow keys in 1° steps (set by the user). Start angle 83° = LiDAR horizontal with the current lever/LiDAR deck mounting (set by the user). Works on the Pi (user).
+
+## Recent changes (2026-11-14)
+
+- SG90 jittered constantly with the old `servo_test.py` (gpiozero + lgpio software PWM). **Fixed with hardware PWM** (verified by the user on the Pi, 2026-11-14): servo holds still.
+- Own overlay `raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dts` written and compiled (`dtc` without errors) for hardware PWM on GPIO18, because Ubuntu's `pwm-2chan` does not support the Pi 5. Installed on the Pi and active after reboot (verified: `dtoverlay=pi5-pwm-gpio18` in `config.txt`, RP1 PWM0 appears as `pwmchip0` at `1f00098000.pwm`). Details in `techContext.md`.
+- `servo_test/servo_test.py` replaced: hardware PWM via sysfs (finds the RP1 PWM0 chip by `98000`, channel 2, needs `sudo`), arrow keys in 1° steps (set by the user). Start angle 83° = LiDAR horizontal with the current lever/LiDAR deck mounting (set by the user). Works on the Pi (user).
+
+## Recent changes (2026-12-02)
+
+- Pinout diagrams added: `docs/imgs/lsm9ds1-adafruit-4634-pinout.png` and `docs/imgs/mpu6050-7pin-pinout.png`.
+  - LSM9DS1 board is the **Adafruit 4634** (black, STEMMA QT), confirmed by the user. Pin order, nets and pull-ups read from Adafruit's Eagle files (`adafruit/Adafruit-LSM9DS1-Breakout-PCB`, Rev C); silkscreen there says I2C addresses 0x1E / 0x6B. `DRDY` on the header is the **magnetometer** data-ready (`DRDY_M`), not accel/gyro as the Adafruit guide text says. 0x6A / 0x1C with SDO pins to GND is from the ST datasheet, not tested.
+  - MPU6050 board is a **7-pin breakout without AD0** (VCC, GND, SCL, SDA, AUX_CL, AUX_DA, INT), as described by the user. Exact silkscreen spelling of the aux pins and the allowed VCC range of this board are not verified.
 
 ## Recent changes (2026-11-11)
 
