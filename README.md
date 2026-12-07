@@ -12,14 +12,26 @@ The LiDAR measures a flat 2D slice of its surroundings. The IMU tracks how the d
 | LiDAR | Slamtec RPLidar C1 | USB (`/dev/ttyUSB0`, 460800 baud) |
 | IMU | MPU6050 | I2C bus 1, address `0x68` |
 
-### Wiring (MPU6050)
+### Wiring
 
-| MPU6050 | Raspberry Pi pin |
-|---|---|
-| VCC | Pin 1 (3.3 V) |
-| GND | Pin 6 (GND) |
-| SDA | Pin 3 (GPIO 2) |
-| SCL | Pin 5 (GPIO 3) |
+#### MPU6050 6-DoF IMU
+
+| MPU6050 | Raspberry Pi pin | Current Cable color |
+|---|---|---|
+| VCC | Pin 1 (3.3 V) | brown |
+| GND | Pin 6 (GND) | red |
+| SDA | Pin 3 (GPIO 2) | orange |
+| SCL | Pin 5 (GPIO 3) | yellow |
+
+#### LSM9DS1 9-DoF IMU
+
+| LSM9DS1 | Raspberry Pi pin | Current Cable color |
+|---|---|---|
+| VIN | Pin 1 (3.3 V) | red |
+| GND | Pin 6 (GND)| black |
+| SCL | Pin 3 (GPIO 2)| yellow |
+| SDA | Pin 5 (GPIO 3)| white |
+| etc. | not used | |
 
 I2C must be enabled on the Pi, and the user needs access to the devices:
 
