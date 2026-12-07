@@ -1,6 +1,6 @@
 # Active Context
 
-Last updated: 2026-11-04
+Last updated: 2026-11-14
 
 ## Current focus
 
@@ -8,9 +8,15 @@ Getting the whole pipeline running on the Pi again after a long break, with a po
 
 Preparing a second IMU. Plan by the user, nothing implemented yet: an LSM9DS1 (9DOF) tracks the device, the MPU6050 (6DOF) only measures the LiDAR pitch, because a motor will pitch the LiDAR up and down independently of the device.
 
+## Recent changes (2026-11-14)
+
+- SG90 jittered constantly with the old `servo_test.py` (gpiozero + lgpio software PWM). **Fixed with hardware PWM** (verified by the user on the Pi, 2026-11-14): servo holds still.
+- Own overlay `raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dts` written and compiled (`dtc` without errors) for hardware PWM on GPIO18, because Ubuntu's `pwm-2chan` does not support the Pi 5. Installed on the Pi and active after reboot (verified: `dtoverlay=pi5-pwm-gpio18` in `config.txt`, RP1 PWM0 appears as `pwmchip0` at `1f00098000.pwm`). Details in `techContext.md`.
+- `servo_test/servo_test.py` replaced: hardware PWM via sysfs (finds the RP1 PWM0 chip by `98000`, channel 2, needs `sudo`), arrow keys in 1° steps (set by the user). Start angle 83° = LiDAR horizontal with the current lever/LiDAR deck mounting (set by the user). Works on the Pi (user).
+
 ## Recent changes (2026-11-11)
 
-- `servo_test/servo_test.py` added: standalone SG90 test (gpiozero + lgpio, GPIO18, arrow keys via curses). Not run on the Pi yet.
+- `servo_test/servo_test.py` added: standalone SG90 test (gpiozero + lgpio, GPIO18, arrow keys via curses). Superseded on 2026-11-14.
 
 ## Recent changes (2026-11-04)
 

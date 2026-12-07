@@ -137,6 +137,7 @@ The RViz fixed frame is `odom`.
 | `usr/local/bin/x11vnc-auto.sh` | Waits for the running Xorg, finds its display and auth file, attaches x11vnc on port 5900 |
 | `home/robotpi/.vnc/passwd` | Placeholder only, the real file is created on the Pi with `x11vnc -storepasswd` |
 | `boot/firmware/cmdline.txt` | Adds `video=HDMI-A-1:1920x1080@60D`, forcing a 1920x1080 output so VNC has a resolution without a monitor (`cmdline.txt.bak` is the original) |
+| `boot/firmware/overlays/pi5-pwm-gpio18.dts` / `.dtbo` | Device tree overlay for hardware PWM on GPIO18 (servo). See below |
 
 Install:
 
@@ -153,3 +154,15 @@ x11vnc -storepasswd                  # creates ~/.vnc/passwd (run without sudo)
 Connect with any VNC client to `<pi-address>:5900`.
 
 **Monitor port:** because HDMI-A-1 is forced on, plug a real monitor into **HDMI0** (the port next to the USB-C power input). On the other port GNOME sees two screens and may put the panel, dock and desktop icons on the invisible one, leaving only the wallpaper visible.
+
+### Hardware PWM on GPIO18 (servo)
+
+Ubuntu's stock `pwm-2chan` overlay does not support the Pi 5 (`DTOVERLAY[warn]: no matching platform found`), so the repo ships its own. It switches GPIO18 (pin 12) to RP1 PWM0 channel 2. Test the servo afterwards with `sudo python3 servo_test/servo_test.py`.
+
+```bash
+sudo dtoverlay -r pwm-2chan                       # only if it was loaded by hand before
+sudo cp raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dtbo /boot/firmware/overlays/
+echo "dtoverlay=pi5-pwm-gpio18" | sudo tee -a /boot/firmware/config.txt
+sudo reboot
+ls -l /sys/class/pwm/ | grep 98000                 # the new PWM chip
+```

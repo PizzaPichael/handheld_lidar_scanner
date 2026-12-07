@@ -1,74 +1,118 @@
 #!/usr/bin/env python3
-"""Testet einen SG90 Micro-Servo per Pfeiltasten am Raspberry Pi 5.
+"""Testet einen SG90 per Pfeiltasten mit Hardware-PWM (Raspberry Pi 5, GPIO18).
 
-Verkabelung (SG90 → Raspberry Pi 5 Header):
-    Orange (Signal) → Pin 12 (GPIO18)
-    Rot    (5 V)    → Pin 2  (5 V)   (Pin 4 geht auch)
-    Braun  (GND)    → Pin 14 (GND)   (Pin 6 ist schon von der MPU6050 belegt)
+Die Pulse kommen vom PWM-Baustein im RP1-Chip, nicht vom CPU-Timing.
+Die fruehere Version mit Software-PWM (gpiozero/lgpio) liess den Servo
+staendig zucken.
 
-Hinweis: Servo zieht beim Anlaufen Stromspitzen. Bei Pi-Resets oder Zittern
-→ externe 5-V-Quelle für Rot/Braun nutzen und deren GND mit Pi-GND verbinden.
+Voraussetzung: Overlay pi5-pwm-gpio18 ist geladen (siehe README,
+"Hardware PWM on GPIO18"). Dann gibt es unter /sys/class/pwm einen Chip,
+dessen Geraetepfad "98000" enthaelt (RP1 PWM0). GPIO18 = Kanal 2.
 
-Abhängigkeiten (Ubuntu 24.04):
-    sudo apt install python3-gpiozero python3-lgpio
+Verkabelung (SG90 -> Raspberry Pi 5):
+    Orange (Signal) -> Pin 12 (GPIO18)
+    Braun  (GND)    -> Pin 14 (GND), gemeinsame Masse mit der Servo-Versorgung
+    Rot    (5 V)    -> externe 5-V-Quelle (Powerbank), nie an den 5-V-Pin des Pi
 
-Start:
-    python3 servo_test.py      (bei "Permission denied" mit sudo)
+Start (sysfs-Schreibzugriffe brauchen root):
+    sudo python3 servo_test.py
 
-Bedienung: Pfeil hoch/runter = Winkel ändern, q = beenden.
+Bedienung: Pfeil hoch/runter = Winkel aendern, q = beenden.
 """
 
 import curses
+import os
+import sys
+import time
 
-from gpiozero import AngularServo
+PWM_CLASS_DIR = "/sys/class/pwm"
+RP1_PWM0_ADDR = "98000"
+CHANNEL = 2
 
-SIGNAL_GPIO = 18
-STEP_DEG = 10
+PERIOD_NS = 20_000_000  # 20 ms = 50 Hz
+STEP_DEG = 1
 MIN_ANGLE = 0
 MAX_ANGLE = 180
 
-# SG90 erwartet Pulse von ca. 0,5 ms (0°) bis 2,4 ms (180°) alle 20 ms.
-# gpiozero-Default ist 1–2 ms → ohne diese Werte nur ca. 90° Stellweg.
-MIN_PULSE_S = 0.5 / 1000
-MAX_PULSE_S = 2.4 / 1000
+# SG90: ca. 0,5 ms (0 Grad) bis 2,4 ms (180 Grad)
+MIN_PULSE_NS = 500_000
+MAX_PULSE_NS = 2_400_000
 
 
-def run(stdscr):
-    servo = AngularServo(
-        SIGNAL_GPIO,
-        min_angle=MIN_ANGLE,
-        max_angle=MAX_ANGLE,
-        min_pulse_width=MIN_PULSE_S,
-        max_pulse_width=MAX_PULSE_S,
-    )
+def find_rp1_pwm0_chip():
+    """Sucht den pwmchip von RP1 PWM0; die Nummer kann sich je Boot aendern."""
+    for name in sorted(os.listdir(PWM_CLASS_DIR)):
+        path = os.path.join(PWM_CLASS_DIR, name)
+        if RP1_PWM0_ADDR in os.path.realpath(path):
+            return path
+    return None
 
-    angle = (MIN_ANGLE + MAX_ANGLE) // 2
-    servo.angle = angle
 
-    stdscr.addstr(0, 0, "Pfeil hoch/runter: Winkel aendern, q: beenden")
-    try:
-        while True:
-            # Pulsbreite linear zwischen MIN_PULSE_S und MAX_PULSE_S interpoliert
-            pulse_ms = (MIN_PULSE_S + (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE)
-                        * (MAX_PULSE_S - MIN_PULSE_S)) * 1000
-            stdscr.addstr(2, 0, f"Winkel: {angle:3d} deg   Puls: {pulse_ms:.2f} ms   ")
-            stdscr.refresh()
+def write(path, value):
+    with open(path, "w") as f:
+        f.write(str(value))
 
-            # getch() blockiert, bis Taste gedrückt wird
-            key = stdscr.getch()
-            if key == curses.KEY_UP:
-                angle = min(angle + STEP_DEG, MAX_ANGLE)
-            elif key == curses.KEY_DOWN:
-                angle = max(angle - STEP_DEG, MIN_ANGLE)
-            elif key in (ord("q"), ord("Q")):
+
+def angle_to_pulse_ns(angle):
+    # Pulsbreite linear zwischen MIN_PULSE_NS und MAX_PULSE_NS
+    frac = (angle - MIN_ANGLE) / (MAX_ANGLE - MIN_ANGLE)
+    return int(MIN_PULSE_NS + frac * (MAX_PULSE_NS - MIN_PULSE_NS))
+
+
+def setup_channel(chip):
+    channel_dir = os.path.join(chip, f"pwm{CHANNEL}")
+    if not os.path.isdir(channel_dir):
+        write(os.path.join(chip, "export"), CHANNEL)
+        # sysfs legt den Kanalordner asynchron an
+        for _ in range(50):
+            if os.path.isdir(channel_dir):
                 break
-            servo.angle = angle
+            time.sleep(0.02)
+    # duty_cycle darf nie groesser als period sein -> erst duty klein setzen
+    write(os.path.join(channel_dir, "duty_cycle"), 0)
+    write(os.path.join(channel_dir, "period"), PERIOD_NS)
+    return channel_dir
+
+
+def run(stdscr, channel_dir):
+    duty_path = os.path.join(channel_dir, "duty_cycle")
+    angle = 91 # ist in der aktuellen Position des Wellenhebels und des Lidar decks die horizontale Ausrichtung des Lidars
+    write(duty_path, angle_to_pulse_ns(angle))
+    write(os.path.join(channel_dir, "enable"), 1)
+
+    stdscr.addstr(0, 0, "Hardware-PWM | Pfeil hoch/runter: Winkel aendern, q: beenden")
+    while True:
+        pulse_ns = angle_to_pulse_ns(angle)
+        stdscr.addstr(2, 0, f"Winkel: {angle:3d} deg   Puls: {pulse_ns / 1e6:.2f} ms   ")
+        stdscr.addstr(3, 0, f"Kanal:  {channel_dir}")
+        stdscr.refresh()
+
+        key = stdscr.getch()
+        if key == curses.KEY_UP:
+            angle = min(angle + STEP_DEG, MAX_ANGLE)
+        elif key == curses.KEY_DOWN:
+            angle = max(angle - STEP_DEG, MIN_ANGLE)
+        elif key in (ord("q"), ord("Q")):
+            break
+        write(duty_path, angle_to_pulse_ns(angle))
+
+
+def main():
+    chip = find_rp1_pwm0_chip()
+    if chip is None:
+        sys.exit(f"Kein PWM-Chip mit '{RP1_PWM0_ADDR}' unter {PWM_CLASS_DIR} gefunden. "
+                 "Ist das Overlay pi5-pwm-gpio18 geladen? (ls -l /sys/class/pwm/)")
+    try:
+        channel_dir = setup_channel(chip)
+    except PermissionError:
+        sys.exit("Keine Schreibrechte auf sysfs -> mit sudo starten.")
+
+    try:
+        curses.wrapper(run, channel_dir)
     finally:
-        # Signal abschalten → Servo hält nicht mehr aktiv, kein Brummen
-        servo.detach()
-        servo.close()
+        # Signal abschalten, damit der Servo nicht weiter angesteuert wird
+        write(os.path.join(channel_dir, "enable"), 0)
 
 
 if __name__ == "__main__":
-    # wrapper stellt Terminal nach Ende/Exception wieder her
-    curses.wrapper(run)
+    main()

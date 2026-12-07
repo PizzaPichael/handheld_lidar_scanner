@@ -27,6 +27,7 @@ Observed, cause known or suspected, not fixed.
 
 | Problem | Fix | Commit |
 |---|---|---|
+| SG90 jittered while holding a position: `servo_test.py` used gpiozero + lgpio software PWM on GPIO18 | Own overlay `pi5-pwm-gpio18` (Ubuntu's `pwm-2chan` has no Pi 5 support) + `servo_test.py` rewritten for hardware PWM via sysfs. Verified by the user on the Pi 2026-11-14 | uncommitted |
 | Launch failed with `NameError: name 'Wo' is not defined`: stray `Wo` before the shebang in `fusion_launch.py`, introduced in `c913b7f` | Removed. All package `.py` files parse (`ast`), launch on the Pi not yet confirmed | uncommitted |
 | VNC "connection refused" headless: `/etc/gdm3/custom.conf` on the Pi had lost `WaylandEnable=false`, so GNOME ran Wayland, no Xorg, `x11vnc-auto.sh` looped with "Kein Xorg gefunden" | Line re-added on the Pi, reboot. Verified 2026-10-27: session `Type=x11`, Xorg running, 5900 listening | none (Pi config, repo copy was already correct) |
 | SLAM pose never arrived: node subscribed to `/slam_toolbox/pose` as `PoseStamped` | Subscribes to `/pose` as `PoseWithCovarianceStamped`, as published by slam_toolbox (`jazzy` branch, `slam_toolbox_common.cpp`, `setROSInterfaces()`; frame `map`, only after a successfully processed scan). Not yet run on the Pi | `0646db4` |
@@ -50,4 +51,5 @@ Observed, cause known or suspected, not fixed.
 - [ ] Add `geometry_msgs`, `tf2_ros`, `sensor_msgs_py` to `package.xml`.
 - [ ] Fix `#1/bin/bash` in `watch_ws_lidar.sh` and `Type_simple` in `x11vnc.service`.
 - [ ] Add an automated test setup for the ROS-free modules (currently only ad-hoc scripts).
+- [ ] Order a 5 V USB Power Delivery breakout board for the servo supply (must be fixable to 5 V, SG90 tolerates only ~4.8–6 V).
 - [ ] Add LSM9DS1 as second IMU, MPU6050 for LiDAR pitch only (planned, see open decisions in `activeContext.md`).

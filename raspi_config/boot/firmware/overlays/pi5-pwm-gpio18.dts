@@ -1,0 +1,34 @@
+/*
+ * Hardware-PWM auf GPIO18 (Pin 12) fuer den Raspberry Pi 5.
+ * GPIO18 -> RP1 PWM0, Kanal 2.
+ * Kompilieren (im Repo-Root):
+ *   dtc -@ -I dts -O dtb -o raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dtbo \
+ *       raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dts
+ * Einbinden:   dtoverlay=pi5-pwm-gpio18 in /boot/firmware/config.txt
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	fragment@0 {
+		target = <&rp1_gpio>;
+		__overlay__ {
+			servo_pwm_pins: servo_pwm_pins {
+				pins = "gpio18";
+				function = "pwm0";
+				bias-disable;
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&rp1_pwm0>;
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&servo_pwm_pins>;
+			status = "okay";
+		};
+	};
+};
