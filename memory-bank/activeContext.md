@@ -1,6 +1,6 @@
 # Active Context
 
-Last updated: 2026-11-14
+Last updated: 2026-12-07
 
 ## Current focus
 
@@ -13,6 +13,10 @@ Preparing a second IMU. Plan by the user, nothing implemented yet: an LSM9DS1 (9
 - SG90 jittered constantly with the old `servo_test.py` (gpiozero + lgpio software PWM). **Fixed with hardware PWM** (verified by the user on the Pi, 2026-11-14): servo holds still.
 - Own overlay `raspi_config/boot/firmware/overlays/pi5-pwm-gpio18.dts` written and compiled (`dtc` without errors) for hardware PWM on GPIO18, because Ubuntu's `pwm-2chan` does not support the Pi 5. Installed on the Pi and active after reboot (verified: `dtoverlay=pi5-pwm-gpio18` in `config.txt`, RP1 PWM0 appears as `pwmchip0` at `1f00098000.pwm`). Details in `techContext.md`.
 - `servo_test/servo_test.py` replaced: hardware PWM via sysfs (finds the RP1 PWM0 chip by `98000`, channel 2, needs `sudo`), arrow keys in 1° steps (set by the user). Start angle 83° = LiDAR horizontal with the current lever/LiDAR deck mounting (set by the user). Works on the Pi (user).
+
+## Recent changes (2026-12-07)
+
+- Fixed PWM channel initialization order in `servo_test.py`: configure the period before writing `duty_cycle`, because a newly exported channel has `period=0`. The user reported `EINVAL` on the initial `duty_cycle=0` write; rerunning the script on the Pi is still needed to verify the fix.
 
 ## Recent changes (2026-11-11)
 
