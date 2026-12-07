@@ -15,6 +15,10 @@ Verkabelung (SG90 -> Raspberry Pi 5):
     Rot    (5 V)    -> externe 5-V-Quelle (Powerbank), nie an den 5-V-Pin des Pi
 
 Start (sysfs-Schreibzugriffe brauchen root):
+Erst einen gültigen PWM Zyklus starten
+    sudo sh -c 'echo 20000000 > /sys/class/pwm/pwmchip0/pwm2/period'
+
+Dann das script:
     sudo python3 servo_test.py
 
 Bedienung: Pfeil hoch/runter = Winkel aendern, q = beenden.
@@ -30,7 +34,7 @@ RP1_PWM0_ADDR = "98000"
 CHANNEL = 2
 
 PERIOD_NS = 20_000_000  # 20 ms = 50 Hz
-STEP_DEG = 1
+STEP_DEG = 10
 MIN_ANGLE = 0
 MAX_ANGLE = 180
 
