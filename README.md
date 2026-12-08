@@ -105,6 +105,18 @@ Both `source` commands apply to the current terminal only. Add them to `~/.bashr
 
 Leave out `use_rviz:=true` when running over SSH without a display.
 
+After adding the servo, we need to be able to access the pwm folder and need sudo access for that. So running the service needs to be done like so:
+
+```bash
+cd ~/ws_lidar
+sudo -E bash -c '
+set -e
+source /opt/ros/jazzy/setup.bash
+source /home/robotpi/ws_lidar/install/setup.bash
+ros2 launch imu_lidar_sensor_fusion fusion_launch.py use_rviz:=true
+'
+```
+
 ## Data flow
 
 ```

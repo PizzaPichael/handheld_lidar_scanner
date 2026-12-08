@@ -134,7 +134,7 @@ class ServoNode(Node):
         
 
     def servo_callback(self, msg):
-        if self.callback_call_flag % 2 != 0:
+        #if self.callback_call_flag % 2 != 0:
             if self.current_angle == MAX_ANGLE:
                 self.current_nod_direction = False
             elif self.current_angle == MIN_ANGLE:
@@ -147,9 +147,9 @@ class ServoNode(Node):
 
             self.write_angle(angle_to_set)
             self.current_angle = angle_to_set
-            self.callback_call_flag -= 1
-        else:
-            self.callback_call_flag += 1
+            #self.callback_call_flag -= 1
+        #else:
+            #self.callback_call_flag += 1
 
 
         
