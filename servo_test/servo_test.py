@@ -72,9 +72,9 @@ def setup_channel(chip):
             if os.path.isdir(channel_dir):
                 break
             time.sleep(0.02)
-    # duty_cycle darf nie groesser als period sein -> erst duty klein setzen
-    write(os.path.join(channel_dir, "duty_cycle"), 0)
+    # Erst eine gueltige Periode setzen; ein frisch exportierter Kanal hat period=0.
     write(os.path.join(channel_dir, "period"), PERIOD_NS)
+    write(os.path.join(channel_dir, "duty_cycle"), 0)
     return channel_dir
 
 
