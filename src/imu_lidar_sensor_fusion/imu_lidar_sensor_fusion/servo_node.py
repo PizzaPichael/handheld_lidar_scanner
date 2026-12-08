@@ -117,8 +117,8 @@ class ServoNode(Node):
             else:
                 raise RuntimeError(f"PWM channel directory not created: {channel_dir}")
         # Erst eine gueltige Periode setzen; ein frisch exportierter Kanal hat period=0.
-        self.write(os.path.join(channel_dir, "enable"), 0)
         self.write(os.path.join(channel_dir, "period"), PERIOD_NS)
+        self.write(os.path.join(channel_dir, "enable"), 0)
         self.write(os.path.join(channel_dir, "duty_cycle"), 0)
         return channel_dir
 

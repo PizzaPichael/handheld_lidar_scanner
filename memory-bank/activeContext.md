@@ -17,6 +17,10 @@ Preparing a second IMU. Plan by the user, nothing implemented yet: an LSM9DS1 (9
 ## Recent changes (2026-12-07)
 
 - Fixed PWM channel initialization order in `servo_test.py`: configure the period before writing `duty_cycle`, because a newly exported channel has `period=0`. The user reported `EINVAL` on the initial `duty_cycle=0` write; rerunning the script on the Pi is still needed to verify the fix.
+
+## Recent changes (2026-12-08)
+
+- Fixed `servo_node.py` PWM setup order after the Pi reported `EINVAL` on `enable=0`: set the valid period before writing the enable attribute. Pi verification is still pending.
 ## Recent changes (2026-11-14)
 
 - SG90 jittered constantly with the old `servo_test.py` (gpiozero + lgpio software PWM). **Fixed with hardware PWM** (verified by the user on the Pi, 2026-11-14): servo holds still.

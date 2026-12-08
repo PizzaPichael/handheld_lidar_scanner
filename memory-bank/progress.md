@@ -27,6 +27,7 @@ Observed, cause known or suspected, not fixed.
 
 | Problem | Fix | Commit |
 |---|---|---|
+| `servo_node.py` failed with `OSError: [Errno 22] Invalid argument` while writing `enable=0` before the newly exported PWM channel had a valid period | Set `period` before disabling the channel and initializing `duty_cycle`. Pi verification pending | uncommitted |
 | `servo_test.py` failed with `OSError: [Errno 22] Invalid argument` when initializing a newly exported PWM channel: it wrote `duty_cycle` before setting `period` | Set the period first, then initialize `duty_cycle` to zero. Pi verification pending | uncommitted |
 | SG90 jittered while holding a position: `servo_test.py` used gpiozero + lgpio software PWM on GPIO18 | Own overlay `pi5-pwm-gpio18` (Ubuntu's `pwm-2chan` has no Pi 5 support) + `servo_test.py` rewritten for hardware PWM via sysfs. Verified by the user on the Pi 2026-11-14 | uncommitted |
 | Launch failed with `NameError: name 'Wo' is not defined`: stray `Wo` before the shebang in `fusion_launch.py`, introduced in `c913b7f` | Removed. All package `.py` files parse (`ast`), launch on the Pi not yet confirmed | uncommitted |
