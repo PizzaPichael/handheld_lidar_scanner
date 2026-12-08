@@ -90,5 +90,13 @@ def generate_launch_description():
             arguments=['-d', rviz_config],
             output='screen',
             condition=IfCondition(LaunchConfiguration('use_rviz'))
+        ),
+
+        # Start the servo node
+        Node(
+            package='imu_lidar_sensor_fusion',
+            executable='servo_node',
+            name='servo_node',
+            output='screen'
         )
     ])
