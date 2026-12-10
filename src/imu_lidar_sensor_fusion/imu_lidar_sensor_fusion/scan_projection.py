@@ -1,6 +1,6 @@
 import math
 
-from .util.geometry import rotate_vector
+from .geometry import rotate_vector
 
 
 def scan_to_points(scan, orientation, position):

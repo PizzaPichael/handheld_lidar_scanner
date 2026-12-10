@@ -1,6 +1,6 @@
 import math
 
-from .util.geometry import euler_to_quaternion
+from .geometry import euler_to_quaternion
 
 
 class ComplementaryFilter:
