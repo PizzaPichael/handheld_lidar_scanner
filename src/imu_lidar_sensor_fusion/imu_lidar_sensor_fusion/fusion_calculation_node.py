@@ -18,6 +18,8 @@ LASER_FRAME = "laser"
 
 IDENTITY_ROTATION = (0.0, 0.0, 0.0, 1.0)
 
+VOXEL_SIZE = 0.01   # in meter, also 1 cm
+
 
 class FusionNode(Node):
     """Verbindet IMU und Lidar: Orientierung schätzen, Scans drehen, Punktwolke publizieren."""
@@ -61,7 +63,7 @@ class FusionNode(Node):
 
         # Edgelength of a vocel in meter. 
         # Used for Voxel Grid Downsampling representation of the LIDARs pointcloud.
-        voxel_size = self.declare_parameter('voxel_size', 0.05).value
+        voxel_size = self.declare_parameter('voxel_size', VOXEL_SIZE).value
         self.point_cloud = PointCloudAccumulator(voxel_size)
 
         # Stores time delta
