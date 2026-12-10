@@ -8,6 +8,7 @@ Verified off-device only (no ROS on the dev machine). Nothing below has been run
 
 - Orientation filter, scan projection, quaternion math: identical output to the pre-refactor code (randomised comparison, 1e-12).
 - Voxel grid: simulated 1 min of standing still in a 5 × 5 m room → cloud stays at 800 points (≈432,000 without voxel grid), ~1 ms per scan on the laptop.
+- Documentation of `geometry.py` updated 2026-12-10; the mathematical implementation is unchanged.
 
 ## Encountered problems
 

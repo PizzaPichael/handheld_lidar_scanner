@@ -1,12 +1,16 @@
 # Active Context
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 ## Current focus
 
 Getting the whole pipeline running on the Pi again after a long break, with a point cloud that no longer freezes the Pi.
 
 Preparing a second IMU. Plan by the user, nothing implemented yet: an LSM9DS1 (9DOF) tracks the device, the MPU6050 (6DOF) only measures the LiDAR pitch, because a motor will pitch the LiDAR up and down independently of the device.
+
+## Recent changes (2026-12-10)
+
+- `geometry.py` documented: module purpose, quaternion tuple format, vector rotation formula and Euler-angle units are now described in Python docstrings.
 
 ## Recent changes (2026-11-14)
 
