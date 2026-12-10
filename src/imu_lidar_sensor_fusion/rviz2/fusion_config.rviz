@@ -198,7 +198,7 @@ Visualization Manager:
   Value: true
   Views:
     Current:
-      Class: rviz_default_plugins/Orbit
+      Class: rviz_default_plugins/ThirdPersonFollower
       Distance: 5.139862060546875
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
@@ -215,7 +215,7 @@ Visualization Manager:
       Name: Current View
       Near Clip Distance: 0.009999999776482582
       Pitch: 0.5447961091995239
-      Target Frame: laser
+      Target Frame: base_link
       Value: Orbit (rviz_default_plugins)
       Yaw: 0.05064551532268524
     Saved: ~
